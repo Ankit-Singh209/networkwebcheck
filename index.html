@@ -146,8 +146,8 @@ let current=null, activeFilter="all";
 function setNotice(text,error=false){$("notice").textContent=text;$("notice").className="notice show"+(error?" error":"")}
 
 function normalize(v){
- v=v.trim().toLowerCase().replace(/^https?:\\/\\//,"").split("/")[0].split(":")[0].replace(/\.$/,"");
- if(!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(v)) throw new Error("Enter a valid domain such as example.com");
+ v=v.trim().toLowerCase().replace(/^https?:\/\//,"").split("/")[0].split(":")[0].replace(/\.$/,"");
+ if(!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(v)) throw new Error("Enter a valid domain such as example.com");
  return v;
 }
 async function dnsQuery(name,type){
@@ -159,7 +159,7 @@ async function dnsQuery(name,type){
 }
 function parseDNS(x,type){
  if(type==="MX"){const p=x.data.split(" ");return p[0]+" "+p.slice(1).join(" ").replace(/\.$/,"")}
- if(type==="CAA"){const p=x.data.match(/^(\d+)\\s+(\\S+)\\s+"?(.*?)"?$/);return p?p[1]+" "+p[2]+" "+p[3]:x.data}
+ if(type==="CAA"){const p=x.data.match(/^(\d+)\s+(\S+)\s+"?(.*?)"?$/);return p?p[1]+" "+p[2]+" "+p[3]:x.data}
  return x.data.replace(/^"|"$/g,"").replace(/" "/g,"");
 }
 async function scan(){
@@ -234,7 +234,7 @@ function renderChecks(){
  $("checks").innerHTML=list.map(c=>`<div class="check"><i class="dot ${c.status}"></i><div><strong>${esc(c.name)}</strong><small>${esc(c.evidence)}</small></div><span class="state ${c.status}">${c.status}</span></div>`).join("")||'<div class="empty">No controls in this filter.</div>';
 }
 function renderEvidence(data){
- const e=[["Target",data.target],["SPF",data.email.spf.present?"Observed":"Not observed"],["DMARC",data.email.dmarc.length?data.email.dmarc[0].value:"Not observed"],["DKIM selectors",Object.keys(data.email.dkim).join(", ")||"No common selector observed"],["DNSSEC",data.dnssec.DS.length||data.dnssec.DNSKEY.length||data.dnssec.RRSIG.length?"Evidence observed":"Not observed"],["HSTS",data.headers["strict-transport-security"]||"Not supplied"],["CSP",data.headers["content-security-policy"]||"Not supplied"]];$("webEvidence").innerHTML=e.map(r=>`<div class="row"><b>${esc(r[0])}</b><span class="mono">${esc(r[1])}</span></div>`).join("");
+ const e=[["Target",data.target],["SPF",data.email.spf.length?"Observed":"Not observed"],["DMARC",data.email.dmarc.length?data.email.dmarc[0].value:"Not observed"],["DKIM selectors",Object.keys(data.email.dkim).join(", ")||"No common selector observed"],["DNSSEC",data.dnssec.DS.length||data.dnssec.DNSKEY.length||data.dnssec.RRSIG.length?"Evidence observed":"Not observed"],["HSTS",data.headers["strict-transport-security"]||"Not supplied"],["CSP",data.headers["content-security-policy"]||"Not supplied"]];$("webEvidence").innerHTML=e.map(r=>`<div class="row"><b>${esc(r[0])}</b><span class="mono">${esc(r[1])}</span></div>`).join("");
 }
 function renderDNS(data){
  const rows=[];for(const t of TYPES)for(const r of(data.dns[t]||[]))rows.push(r);
